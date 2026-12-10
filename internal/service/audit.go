@@ -51,23 +51,23 @@ func (a *AuditService) Log(ctx context.Context, event model.Event) {
 func (a *AuditService) logToURL(ctx context.Context, event model.Event) {
 	data, err := json.Marshal(event)
 	if err != nil {
-		a.logger.Error("failed to marshal event", "error", err)
+		a.logger.ErrorContext(ctx, "failed to marshal event", "error", err)
 		return
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.URL, bytes.NewReader(data))
 	if err != nil {
-		a.logger.Error("failed to create request", "error", err)
+		a.logger.ErrorContext(ctx, "failed to create request", "error", err)
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := a.client.Do(req)
 	if err != nil {
-		a.logger.Error("failed to log to URL", "error", err)
+		a.logger.ErrorContext(ctx, "failed to log to URL", "error", err)
 		return
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		a.logger.Error("failed to log to URL", "status", resp.StatusCode)
+		a.logger.ErrorContext(ctx, "failed to log to URL", "status", resp.StatusCode)
 		return
 	}
 }
