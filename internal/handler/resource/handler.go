@@ -35,17 +35,23 @@ type Controller interface {
 	DeleteResources(ctx context.Context, userID *uuid.UUID, shortURLs []string) error
 }
 
+type Auditor interface {
+	Log(ctx context.Context, event model.Event)
+}
+
 type Handler struct {
 	controller Controller
+	auditor    Auditor
 	logger     *slog.Logger
 }
 
-func NewResourceHandler(controller Controller, logger *slog.Logger) *Handler {
+func NewResourceHandler(controller Controller, logger *slog.Logger, auditor Auditor) *Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	return &Handler{
 		controller: controller,
+		auditor:    auditor,
 		logger:     logger,
 	}
 }
@@ -80,6 +86,7 @@ func (h *Handler) CreateURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	h.auditor.Log(ctx, model.NewEvent("shorten", userID.String(), bodyString))
 	resp := resource.ShortURL
 	w.Header().Set(ContentTypeHeader, ContentTypePlainText)
 	w.WriteHeader(httpStatus)
@@ -88,13 +95,15 @@ func (h *Handler) CreateURL(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) GetURL(w http.ResponseWriter, r *http.Request) {
 	identifier := r.PathValue("url")
+	ctx := r.Context()
+	userID, _ := ctx.Value(config.UserIDKey).(uuid.UUID)
 	status := http.StatusTemporaryRedirect
 
 	if identifier == "" {
 		http.Error(w, "Ошибка чтения идентификатора", http.StatusBadRequest)
 		return
 	}
-	resource, err := h.controller.GetResource(r.Context(), identifier)
+	resource, err := h.controller.GetResource(ctx, identifier)
 	if err != nil {
 		http.Error(w, "Ошибка получения ресурса", http.StatusNotFound)
 		return
@@ -102,6 +111,7 @@ func (h *Handler) GetURL(w http.ResponseWriter, r *http.Request) {
 	if resource.IsDeleted {
 		status = http.StatusGone
 	}
+	h.auditor.Log(ctx, model.NewEvent("follow", userID.String(), identifier))
 	w.Header().Add("Location", resource.OriginalURL)
 	w.WriteHeader(status)
 }
@@ -145,6 +155,7 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	h.auditor.Log(ctx, model.NewEvent("shorten", userID.String(), input.URL))
 	result := model.ResourceResult{Result: resource.ShortURL}
 	resp, err := json.Marshal(result)
 	if err != nil {
