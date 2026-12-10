@@ -14,6 +14,7 @@ type Config struct {
 	FileStoragePath string        `env:"FILE_STORAGE_PATH"`
 	SecretKey       AuthSecretKey `env:"SECRET_KEY"`
 	Database        *db.PostgresConfig
+	Audit           *AuditConfig
 }
 
 func Load() (*Config, error) {
@@ -22,14 +23,17 @@ func Load() (*Config, error) {
 		ServerAddress:   "0.0.0.0:8080",
 		BaseURL:         "http://localhost:8080",
 		FileStoragePath: "",
-		Database:        &db.PostgresConfig{DSN: ""},
+		Database:        &db.PostgresConfig{},
 		SecretKey:       AuthSecretKey(secretKey),
+		Audit:           &AuditConfig{Timeout: AuditDefaultTimeout},
 	}
 
 	flag.StringVar(&cfg.ServerAddress, "a", cfg.ServerAddress, "application address")
 	flag.StringVar(&cfg.BaseURL, "b", cfg.BaseURL, "shortened base url address")
 	flag.StringVar(&cfg.FileStoragePath, "f", cfg.FileStoragePath, "storage file path")
 	flag.StringVar(&cfg.Database.DSN, "d", cfg.Database.DSN, "database DSN")
+	flag.StringVar(&cfg.Audit.URL, "audit-url", cfg.Audit.URL, "audit URL")
+	flag.StringVar(&cfg.Audit.File, "audit-file", cfg.Audit.File, "audit file")
 	flag.StringVar(&secretKey, "s", secretKey, "secret key")
 
 	flag.Parse()

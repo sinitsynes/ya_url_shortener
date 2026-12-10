@@ -40,6 +40,9 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	if settings.Audit.URL == "" && settings.Audit.File == "" {
+		logger.Error("no log destination configured")
+	}
 	ctx := context.Background()
 	repository, pinger, err := configureRepo(ctx, settings)
 	if err != nil {
@@ -47,9 +50,11 @@ func run(logger *slog.Logger) error {
 	}
 	defer repository.Close()
 
+	// аудит
+	auditor := service.NewAuditService(settings.Audit, logger)
 	// сокращение и хранение URL
 	controller := service.NewResourceController(settings.BaseURL, repository)
-	rHandler := resource.NewResourceHandler(controller, logger)
+	rHandler := resource.NewResourceHandler(controller, logger, auditor)
 	// хэлсчек БД
 	hHandler := healthcheck.NewHandler(pinger, logger)
 	baseRouter := handler.NewRouter(logger, settings.SecretKey,
