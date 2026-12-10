@@ -4,7 +4,7 @@ run:
     docker compose up web --build
 
 lint:
-    golangci-lint run --fix
+    golangci-lint run
 
 test:
     go test ./...
