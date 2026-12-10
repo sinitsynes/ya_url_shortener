@@ -1,3 +1,0 @@
-{"ts":1796875191,"action":"shorten","user_id":"00000000-0000-0000-0000-000000000000","url":"https://practicum.yandex.ru/"}
-{"ts":1796875191,"action":"follow","user_id":"00000000-0000-0000-0000-000000000000","url":"http://localhost:8080/6bdb5b0"}
-{"ts":1796875191,"action":"shorten","user_id":"00000000-0000-0000-0000-000000000000","url":"https://practicum.yandex.ru/"}

@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"ya_url_shortener/internal/config"
 	"ya_url_shortener/internal/handler"
@@ -16,6 +17,7 @@ import (
 	in_memory "ya_url_shortener/internal/repository/in_memory"
 	"ya_url_shortener/internal/repository/postgres"
 	"ya_url_shortener/internal/service"
+	"ya_url_shortener/internal/service/audit"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -41,7 +43,7 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	if settings.Audit.URL == "" && settings.Audit.File == "" {
-		logger.Error("no log destination configured")
+		logger.Error("no audit destination configured")
 	}
 	ctx := context.Background()
 	repository, pinger, err := configureRepo(ctx, settings)
@@ -51,7 +53,16 @@ func run(logger *slog.Logger) error {
 	defer repository.Close()
 
 	// аудит
-	auditor := service.NewAuditService(settings.Audit, logger)
+	auditor := audit.NewAuditor()
+	timeout := time.Duration(settings.Audit.Timeout) * time.Second
+
+	if settings.Audit.URL != "" {
+		auditor.Subscribe(audit.NewURLObserver(settings.Audit.URL, timeout, logger))
+	}
+	if settings.Audit.File != "" {
+		auditor.Subscribe(audit.NewFileObserver(settings.Audit.File, logger))
+	}
+
 	// сокращение и хранение URL
 	controller := service.NewResourceController(settings.BaseURL, repository)
 	rHandler := resource.NewResourceHandler(controller, logger, auditor)

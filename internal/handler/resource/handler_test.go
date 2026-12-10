@@ -14,7 +14,7 @@ import (
 	"ya_url_shortener/internal/config"
 	"ya_url_shortener/internal/handler/resource"
 	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/service"
+	"ya_url_shortener/internal/service/audit"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -137,11 +137,11 @@ func setupController(t *testing.T) resource.Controller {
 	return ctrl
 }
 
-func setupHandler(t *testing.T, cfg *config.Config, controller resource.Controller) resource.ResourceHandler {
+func setupHandler(t *testing.T, controller resource.Controller) resource.ResourceHandler {
 	t.Helper()
 
 	logger := slog.New(slog.DiscardHandler)
-	auditor := service.NewAuditService(cfg.Audit, logger)
+	auditor := audit.NewAuditor()
 	return resource.NewResourceHandler(controller, logger, auditor)
 }
 
@@ -170,7 +170,7 @@ func TestCreateURL(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			controller := setupController(t)
-			h := setupHandler(t, cfg, controller)
+			h := setupHandler(t, controller)
 			request := httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(test.want.input))
 			writer := httptest.NewRecorder()
 			h.CreateURL(writer, request)
@@ -191,7 +191,6 @@ func TestCreateURL(t *testing.T) {
 
 func TestGetURL(t *testing.T) {
 	t.Parallel()
-	cfg := testAppConfig()
 	goodUser := uuid.New()
 	tests := []struct {
 		name string
@@ -211,7 +210,7 @@ func TestGetURL(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			controller := setupController(t)
-			h := setupHandler(t, cfg, controller)
+			h := setupHandler(t, controller)
 
 			created, createdErr := controller.CreateResource(t.Context(), test.want.response, &goodUser)
 			require.NoError(t, createdErr)
@@ -251,7 +250,7 @@ func TestShortenURL(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			controller := setupController(t)
-			h := setupHandler(t, cfg, controller)
+			h := setupHandler(t, controller)
 			input, err := json.Marshal(test.want.input)
 			require.NoError(t, err)
 			request := httptest.NewRequest(http.MethodPost, "/api/shorten", bytes.NewReader(input))
@@ -310,7 +309,7 @@ func TestCreateBatch(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			controller := setupController(t)
-			h := setupHandler(t, cfg, controller)
+			h := setupHandler(t, controller)
 			input, err := json.Marshal(test.want.input)
 			require.NoError(t, err)
 			request := httptest.NewRequest(http.MethodPost, "/api/shorten/batch", bytes.NewReader(input))
@@ -367,7 +366,7 @@ func TestGetResourcesByUser(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			controller := setupController(t)
-			h := setupHandler(t, cfg, controller)
+			h := setupHandler(t, controller)
 			request := httptest.NewRequest(http.MethodGet, "/api/user/urls", nil)
 			request = request.WithContext(context.WithValue(request.Context(), config.UserIDKey, *test.want.userID))
 			writer := httptest.NewRecorder()
