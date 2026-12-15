@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	_ "net/http/pprof"
 	"os"
 	"time"
 
@@ -74,6 +75,15 @@ func run(logger *slog.Logger) error {
 	)
 	server := httpserver.NewServer(settings.ServerAddress, baseRouter)
 	logger.Info("server started", "address", settings.ServerAddress)
+	//profiler
+	if settings.Profiler.Enabled {
+		go func() {
+			logger.Info("profiler server is listening", "address", settings.Profiler.Addr())
+			if err := settings.Profiler.Server().ListenAndServe(); err != nil {
+				logger.Error("profiler server error", "error", err)
+			}
+		}()
+	}
 	return server.ListenAndServe()
 }
 

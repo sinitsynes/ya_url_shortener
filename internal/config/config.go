@@ -15,6 +15,7 @@ type Config struct {
 	SecretKey       AuthSecretKey `env:"SECRET_KEY"`
 	Database        *db.PostgresConfig
 	Audit           *AuditConfig
+	Profiler        *ProfilerConfig
 }
 
 func Load() (*Config, error) {
@@ -26,6 +27,7 @@ func Load() (*Config, error) {
 		Database:        &db.PostgresConfig{},
 		SecretKey:       AuthSecretKey(secretKey),
 		Audit:           &AuditConfig{Timeout: AuditDefaultTimeout},
+		Profiler:        &ProfilerConfig{},
 	}
 
 	flag.StringVar(&cfg.ServerAddress, "a", cfg.ServerAddress, "application address")
