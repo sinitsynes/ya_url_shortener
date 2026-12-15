@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-var gzipPool = sync.Pool{
+var gzipPool = sync.Pool{ //nolint:gochecknoglobals
 	New: func() any {
 		w, _ := gzip.NewWriterLevel(io.Discard, gzip.DefaultCompression)
 		return w
@@ -78,7 +78,7 @@ func GzipCompressor(h http.Handler) http.Handler {
 			body := gzw.buffer.Bytes()
 			if shouldCompress(w.Header()) {
 				var compressed bytes.Buffer
-				gz := gzipPool.Get().(*gzip.Writer)
+				gz := gzipPool.Get().(*gzip.Writer) //nolint: errcheck
 				gz.Reset(&compressed)
 				_, _ = gz.Write(body)
 				_ = gz.Close()

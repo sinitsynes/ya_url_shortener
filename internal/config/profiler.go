@@ -3,6 +3,7 @@ package config
 import (
 	"net"
 	"net/http"
+	"time"
 )
 
 type ProfilerConfig struct {
@@ -23,6 +24,7 @@ func (c *ProfilerConfig) Server() *http.Server {
 		return nil
 	}
 	return &http.Server{
-		Addr: c.Addr(),
+		Addr:              c.Addr(),
+		ReadHeaderTimeout: 5 * time.Second, //nolint: mnd
 	}
 }
