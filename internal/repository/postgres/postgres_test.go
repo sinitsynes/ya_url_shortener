@@ -56,7 +56,7 @@ func newTestStore(t *testing.T) *pgrepo.Store {
 	return pgrepo.NewStore(pool)
 }
 
-func TestCreateAndGetResource(t *testing.T) {
+func TestCreateAndGetResource(t *testing.T) { //nolint: paralleltest
 	userID := uuid.New()
 
 	tests := []struct {
@@ -73,7 +73,7 @@ func TestCreateAndGetResource(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for _, test := range tests { //nolint: paralleltest
 		t.Run(test.name, func(t *testing.T) {
 			store := newTestStore(t)
 			ctx := t.Context()
@@ -105,7 +105,7 @@ func TestCreateAndGetResource(t *testing.T) {
 	}
 }
 
-func TestCreateResourceOriginalURLConflict(t *testing.T) {
+func TestCreateResourceOriginalURLConflict(t *testing.T) { //nolint: paralleltest
 	userID := uuid.New()
 
 	tests := []struct {
@@ -130,7 +130,7 @@ func TestCreateResourceOriginalURLConflict(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for _, test := range tests { //nolint: paralleltest
 		t.Run(test.name, func(t *testing.T) {
 			store := newTestStore(t)
 			ctx := t.Context()
@@ -145,7 +145,7 @@ func TestCreateResourceOriginalURLConflict(t *testing.T) {
 	}
 }
 
-func TestGetResourcesByUserID(t *testing.T) {
+func TestGetResourcesByUserID(t *testing.T) { //nolint: paralleltest
 	userID := uuid.New()
 	otherUser := uuid.New()
 
@@ -175,7 +175,7 @@ func TestGetResourcesByUserID(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for _, test := range tests { //nolint: paralleltest
 		t.Run(test.name, func(t *testing.T) {
 			store := newTestStore(t)
 			ctx := t.Context()
@@ -195,7 +195,7 @@ func TestGetResourcesByUserID(t *testing.T) {
 	}
 }
 
-func TestCreateBatch(t *testing.T) {
+func TestCreateBatch(t *testing.T) { //nolint: paralleltest
 	userID := uuid.New()
 
 	tests := []struct {
@@ -221,7 +221,7 @@ func TestCreateBatch(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for _, test := range tests { //nolint: paralleltest
 		t.Run(test.name, func(t *testing.T) {
 			store := newTestStore(t)
 			ctx := t.Context()
@@ -237,7 +237,7 @@ func TestCreateBatch(t *testing.T) {
 	}
 }
 
-func TestSoftDeleteResources(t *testing.T) {
+func TestSoftDeleteResources(t *testing.T) { //nolint: paralleltest
 	userID := uuid.New()
 
 	tests := []struct {
@@ -254,7 +254,7 @@ func TestSoftDeleteResources(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for _, test := range tests { //nolint: paralleltest
 		t.Run(test.name, func(t *testing.T) {
 			store := newTestStore(t)
 			ctx := t.Context()
