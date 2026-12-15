@@ -5,9 +5,9 @@ import (
 	"errors"
 	"uuid"
 
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
-	"ya_url_shortener/pkg/encoder"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
+	"github.com/sinitsynes/ya_url_shortener/pkg/encoder"
 )
 
 const maxCreateAttempts int32 = 5

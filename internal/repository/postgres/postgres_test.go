@@ -11,12 +11,12 @@ import (
 	"github.com/stretchr/testify/require"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	dbConfig "ya_url_shortener/internal/config/db"
-	"ya_url_shortener/internal/infra/db"
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
-	pgrepo "ya_url_shortener/internal/repository/postgres"
-	"ya_url_shortener/internal/testutil"
+	dbConfig "github.com/sinitsynes/ya_url_shortener/internal/config/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/infra/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
+	pgrepo "github.com/sinitsynes/ya_url_shortener/internal/repository/postgres"
+	"github.com/sinitsynes/ya_url_shortener/internal/testutil"
 )
 
 var pgCtr *tcpostgres.PostgresContainer //nolint:gochecknoglobals

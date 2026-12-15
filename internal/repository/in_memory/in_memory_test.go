@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"ya_url_shortener/internal/model"
-	filestorage "ya_url_shortener/internal/repository/file_storage"
-	inmemory "ya_url_shortener/internal/repository/in_memory"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	filestorage "github.com/sinitsynes/ya_url_shortener/internal/repository/file_storage"
+	inmemory "github.com/sinitsynes/ya_url_shortener/internal/repository/in_memory"
 )
 
 type batch struct {

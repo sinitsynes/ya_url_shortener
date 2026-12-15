@@ -8,8 +8,8 @@ import (
 	"testing"
 	"uuid"
 
-	"ya_url_shortener/internal/config"
-	"ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
 )
 
 func benchmarkGetResourcesByUser(b *testing.B, size int) {

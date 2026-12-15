@@ -7,7 +7,7 @@ import (
 
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"ya_url_shortener/internal/infra/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/infra/db"
 )
 
 var (

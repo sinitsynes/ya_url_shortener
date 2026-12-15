@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
 )
 
 type URLObserver struct {
@@ -27,6 +27,7 @@ func NewURLObserver(url string, timeout time.Duration, logger *slog.Logger) *URL
 	}
 }
 
+// Notify отправляет событие аудита в удаленный сервис по HTTP.
 func (o *URLObserver) Notify(ctx context.Context, event model.Event) {
 	go func() {
 		logCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), o.timeout)

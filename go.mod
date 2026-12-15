@@ -1,4 +1,4 @@
-module ya_url_shortener
+module github.com/sinitsynes/ya_url_shortener
 
 go 1.27.0
 

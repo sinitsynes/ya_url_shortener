@@ -1,3 +1,6 @@
+// InMemoryStorage реализует хранение данных в оперативной памяти.
+// Хранилище создает две мапы: store и lookup, для хранения ресурсов и поиска по коротким URL.
+// Поддерживает загрузку и сохранение ресурсов в файл, а также восстановление данных из файла при старте.
 package inmemory
 
 import (
@@ -9,9 +12,9 @@ import (
 	"sync/atomic"
 	"uuid"
 
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
-	fs "ya_url_shortener/internal/repository/file_storage"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
+	fs "github.com/sinitsynes/ya_url_shortener/internal/repository/file_storage"
 )
 
 type (
@@ -74,6 +77,7 @@ func (s *Store) saveToStore(r model.Resource) model.Resource {
 	return r
 }
 
+// CreateResource создает новый ресурс в хранилище.
 func (s *Store) CreateResource(_ context.Context, r model.Resource) (model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -104,12 +108,14 @@ func (s *Store) getResource(id int32) (model.Resource, error) {
 	return item, nil
 }
 
+// GetResourceByID возвращает ресурс по его ID.
 func (s *Store) GetResourceByID(_ context.Context, id int32) (model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.getResource(id)
 }
 
+// GetResourceByShortURL возвращает ресурс по его короткому URL.
 func (s *Store) GetResourceByShortURL(_ context.Context, shortenedURL string) (model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -121,6 +127,7 @@ func (s *Store) GetResourceByShortURL(_ context.Context, shortenedURL string) (m
 	return s.getResource(id)
 }
 
+// GetResourceByOriginalURL возвращает ресурс по его оригинальному URL.
 func (s *Store) GetResourceByOriginalURL(_ context.Context, originalURL string) (model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -133,6 +140,7 @@ func (s *Store) GetResourceByOriginalURL(_ context.Context, originalURL string) 
 	return model.Resource{}, repository.ErrNotFound
 }
 
+// CreateBatch создает пакет ресурсов в хранилище.
 func (s *Store) CreateBatch(_ context.Context, resources []model.Resource) ([]model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -173,6 +181,7 @@ func (s *Store) CreateBatch(_ context.Context, resources []model.Resource) ([]mo
 	return output, nil
 }
 
+// GetResourcesByUserID возвращает ресурсы, принадлежащие указанному пользователю.
 func (s *Store) GetResourcesByUserID(_ context.Context, userID *uuid.UUID) ([]model.Resource, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -186,6 +195,7 @@ func (s *Store) GetResourcesByUserID(_ context.Context, userID *uuid.UUID) ([]mo
 	return out, nil
 }
 
+// SoftDeleteResources помечает ресурсы как удаленные.
 func (s *Store) SoftDeleteResources(_ context.Context, items []model.ToDelete) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"uuid"
 
-	"ya_url_shortener/internal/config"
-	"ya_url_shortener/internal/handler/resource"
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/service/audit"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/handler/resource"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/service/audit"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

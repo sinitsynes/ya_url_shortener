@@ -61,6 +61,8 @@ func shouldCompress(header http.Header) bool {
 	}
 }
 
+// GzipCompressor - middleware для сжатия ответа с использованием gzip.
+// gzipWriter переиспользуется через sync.Pool для экономии памяти.
 func GzipCompressor(h http.Handler) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {

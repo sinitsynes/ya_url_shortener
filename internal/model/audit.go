@@ -11,6 +11,7 @@ func (t UnixTime) MarshalJSON() ([]byte, error) {
 	return json.Marshal(time.Time(t).Unix())
 }
 
+// Модель события аудита.
 type Event struct {
 	Timestamp UnixTime `json:"ts"`
 	Action    string   `json:"action"`

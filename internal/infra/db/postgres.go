@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/url"
 
-	"ya_url_shortener/internal/config/db"
-	"ya_url_shortener/migrations"
+	"github.com/sinitsynes/ya_url_shortener/internal/config/db"
+	"github.com/sinitsynes/ya_url_shortener/migrations"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/pgx/v5" //nolint:blank-imports

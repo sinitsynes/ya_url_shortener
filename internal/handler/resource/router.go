@@ -6,6 +6,7 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
+// ResourceHandler описывает HTTP-обработчики для ресурсов.
 type ResourceHandler interface { //nolint: revive
 	CreateURL(w http.ResponseWriter, r *http.Request)
 	GetURL(w http.ResponseWriter, r *http.Request)
@@ -15,6 +16,7 @@ type ResourceHandler interface { //nolint: revive
 	DeleteResources(w http.ResponseWriter, r *http.Request)
 }
 
+// RegisterRoutes регистрирует маршруты для HTTP-обработчиков ресурсов.
 func RegisterRoutes(r chi.Router, handler ResourceHandler) {
 	r.Post("/", handler.CreateURL)
 	r.Get("/{url}", handler.GetURL)

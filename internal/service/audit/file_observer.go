@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"os"
 
-	"ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
 )
 
 type FileObserver struct {
@@ -18,6 +18,7 @@ func NewFileObserver(path string, logger *slog.Logger) *FileObserver {
 	return &FileObserver{logger: logger, path: path}
 }
 
+// Notify записывает событие аудита в файл.
 func (o *FileObserver) Notify(_ context.Context, event model.Event) {
 	data, err := json.Marshal(event)
 	if err != nil {

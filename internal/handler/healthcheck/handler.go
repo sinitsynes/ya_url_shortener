@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"ya_url_shortener/internal/infra/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/infra/db"
 )
 
 type Handler struct {

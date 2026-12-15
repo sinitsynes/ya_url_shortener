@@ -3,7 +3,7 @@ package config
 import (
 	"flag"
 
-	"ya_url_shortener/internal/config/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/config/db"
 
 	"github.com/caarlos0/env/v11"
 )
