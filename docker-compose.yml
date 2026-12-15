@@ -32,6 +32,7 @@ services:
       DATABASE_DSN: postgres://postgres:postgres@db:5432/shortener?sslmode=disable
     ports:
       - 8000:8080
+      - 6060:6060
 
 volumes:
   pgdata:

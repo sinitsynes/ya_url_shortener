@@ -5,7 +5,9 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	_ "net/http/pprof" //nolint: gosec
 	"os"
+	"time"
 
 	"ya_url_shortener/internal/config"
 	"ya_url_shortener/internal/handler"
@@ -16,6 +18,7 @@ import (
 	in_memory "ya_url_shortener/internal/repository/in_memory"
 	"ya_url_shortener/internal/repository/postgres"
 	"ya_url_shortener/internal/service"
+	"ya_url_shortener/internal/service/audit"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -40,6 +43,9 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	if settings.Audit.URL == "" && settings.Audit.File == "" {
+		logger.Error("no audit destination configured")
+	}
 	ctx := context.Background()
 	repository, pinger, err := configureRepo(ctx, settings)
 	if err != nil {
@@ -47,9 +53,20 @@ func run(logger *slog.Logger) error {
 	}
 	defer repository.Close()
 
+	// аудит
+	auditor := audit.NewAuditor()
+	timeout := time.Duration(settings.Audit.Timeout) * time.Second
+
+	if settings.Audit.URL != "" {
+		auditor.Subscribe(audit.NewURLObserver(settings.Audit.URL, timeout, logger))
+	}
+	if settings.Audit.File != "" {
+		auditor.Subscribe(audit.NewFileObserver(settings.Audit.File, logger))
+	}
+
 	// сокращение и хранение URL
 	controller := service.NewResourceController(settings.BaseURL, repository)
-	rHandler := resource.NewResourceHandler(controller, logger)
+	rHandler := resource.NewResourceHandler(controller, logger, auditor)
 	// хэлсчек БД
 	hHandler := healthcheck.NewHandler(pinger, logger)
 	baseRouter := handler.NewRouter(logger, settings.SecretKey,
@@ -58,6 +75,15 @@ func run(logger *slog.Logger) error {
 	)
 	server := httpserver.NewServer(settings.ServerAddress, baseRouter)
 	logger.Info("server started", "address", settings.ServerAddress)
+	// profiler
+	if settings.Profiler.Enabled {
+		go func() {
+			logger.Info("profiler server is listening", "address", settings.Profiler.Addr())
+			if profilerErr := settings.Profiler.Server().ListenAndServe(); profilerErr != nil {
+				logger.Error("profiler server error", "error", profilerErr)
+			}
+		}()
+	}
 	return server.ListenAndServe()
 }
 
