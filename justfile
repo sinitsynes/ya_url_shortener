@@ -1,5 +1,8 @@
 set dotenv-load
 
+doc port="8080":
+    pkgsite -http=:{{port}}
+
 run:
     docker compose up web --build
 

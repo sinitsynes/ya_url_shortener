@@ -12,5 +12,5 @@ GetResourcesByUser возвращает список всех ресурсов �
 
 DeleteResource удаляет ресурсы в отдельной горутине. Воркер этой горутины инициализируется вместе с контроллером.
 Удаление происходит асинхронно либо по достижению предела очереди (deleteBatchSize), либо по истечению времени (deleteFlushInterval).
-*/
+*/ //nolint:revive,godoclint
 package service

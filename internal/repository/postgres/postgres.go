@@ -1,4 +1,4 @@
-// PostgresStorage реализует хранение в базе данных Postgres.
+// PostgresStorage реализует хранение в базе данных Postgres. //nolint: revive
 package postgres
 
 import (
