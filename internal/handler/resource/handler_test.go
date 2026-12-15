@@ -105,7 +105,7 @@ func testAppConfig() *config.Config {
 	}
 }
 
-func setupController(t *testing.T) resource.Controller {
+func setupController(t testing.TB) resource.Controller {
 	t.Helper()
 	cfg := testAppConfig()
 
@@ -137,7 +137,7 @@ func setupController(t *testing.T) resource.Controller {
 	return ctrl
 }
 
-func setupHandler(t *testing.T, controller resource.Controller) resource.ResourceHandler {
+func setupHandler(t testing.TB, controller resource.Controller) resource.ResourceHandler {
 	t.Helper()
 
 	logger := slog.New(slog.DiscardHandler)

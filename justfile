@@ -7,7 +7,7 @@ lint:
     golangci-lint run
 
 test:
-    go test ./...
+    go test -bench=. -benchmem ./... -coverprofile=coverage.out && go tool cover -func=coverage.out | tail -n 1
 
 sqlc-generate:
     go tool sqlc generate
