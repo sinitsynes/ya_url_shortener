@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
 )
 
 const (

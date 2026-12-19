@@ -3,10 +3,11 @@ package postgres
 import (
 	"context"
 
-	dbConfig "ya_url_shortener/internal/config/db"
-	"ya_url_shortener/internal/infra/db"
+	dbConfig "github.com/sinitsynes/ya_url_shortener/internal/config/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/infra/db"
 )
 
+// NewPostgresStore создает новый экземпляр хранилища Postgres и применяет миграции.
 func NewPostgresStore(ctx context.Context, pg *dbConfig.PostgresConfig) (*Store, db.Pinger, error) {
 	err := db.RunMigrations(pg.DSN)
 	if err != nil {

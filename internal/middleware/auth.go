@@ -12,7 +12,7 @@ import (
 	"strings"
 	"uuid"
 
-	"ya_url_shortener/internal/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
 )
 
 func signUserID(userID uuid.UUID, secretKey config.AuthSecretKey) string {

@@ -1,3 +1,4 @@
+// PostgresStorage реализует хранение в базе данных Postgres. //nolint: revive
 package postgres
 
 import (
@@ -5,10 +6,10 @@ import (
 	"errors"
 	"uuid"
 
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
 
-	storage "ya_url_shortener/internal/repository/postgres/sqlc"
+	storage "github.com/sinitsynes/ya_url_shortener/internal/repository/postgres/sqlc"
 
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -27,6 +28,7 @@ func NewStore(pool *pgxpool.Pool) *Store {
 	}
 }
 
+// CreateResource создает новый ресурс в базе данных.
 func (pg *Store) CreateResource(ctx context.Context, r model.Resource) (model.Resource, error) {
 	createParams := storage.CreateResourceParams{
 		OriginalUrl: r.OriginalURL,
@@ -52,6 +54,7 @@ func (pg *Store) CreateResource(ctx context.Context, r model.Resource) (model.Re
 	}, nil
 }
 
+// GetResourceByID возвращает ресурс по его ID.
 func (pg *Store) GetResourceByID(ctx context.Context, id int32) (model.Resource, error) {
 	item, err := pg.queries.GetResourceByID(ctx, id)
 	if err != nil {
@@ -64,6 +67,7 @@ func (pg *Store) GetResourceByID(ctx context.Context, id int32) (model.Resource,
 	}, nil
 }
 
+// GetResourceByShortURL возвращает ресурс по его короткой ссылке.
 func (pg *Store) GetResourceByShortURL(ctx context.Context, url string) (model.Resource, error) {
 	item, err := pg.queries.GetResourceByShortURL(ctx, url)
 	if err != nil {
@@ -78,6 +82,7 @@ func (pg *Store) GetResourceByShortURL(ctx context.Context, url string) (model.R
 	}, nil
 }
 
+// GetResourceByOriginalURL возвращает ресурс по его оригинальной ссылке.
 func (pg *Store) GetResourceByOriginalURL(ctx context.Context, url string) (model.Resource, error) {
 	item, err := pg.queries.GetResourceByOriginalURL(ctx, url)
 	if err != nil {
@@ -91,6 +96,7 @@ func (pg *Store) GetResourceByOriginalURL(ctx context.Context, url string) (mode
 	}, nil
 }
 
+// CreateBatch создает пакет ресурсов в базе данных.
 func (pg *Store) CreateBatch(ctx context.Context, resources []model.Resource) ([]model.Resource, error) {
 	params := storage.CreateBatchParams{}
 	for _, r := range resources {
@@ -122,6 +128,7 @@ func (pg *Store) CreateBatch(ctx context.Context, resources []model.Resource) ([
 	return out, nil
 }
 
+// GetResourcesByUserID возвращает ресурсы по ID пользователя.
 func (pg *Store) GetResourcesByUserID(ctx context.Context, userID *uuid.UUID) ([]model.Resource, error) {
 	resources, err := pg.queries.GetResourcesByUserID(ctx, userID)
 	if err != nil {
@@ -140,6 +147,7 @@ func (pg *Store) GetResourcesByUserID(ctx context.Context, userID *uuid.UUID) ([
 	return out, nil
 }
 
+// SoftDeleteResources помечает ресурсы как удалённые по их короткой ссылке и ID пользователя.
 func (pg *Store) SoftDeleteResources(ctx context.Context, items []model.ToDelete) error {
 	ids := make([]uuid.UUID, 0, len(items))
 	urls := make([]string, 0, len(items))

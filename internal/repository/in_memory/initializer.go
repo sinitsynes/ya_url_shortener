@@ -1,7 +1,7 @@
 package inmemory
 
 import (
-	filestorage "ya_url_shortener/internal/repository/file_storage"
+	filestorage "github.com/sinitsynes/ya_url_shortener/internal/repository/file_storage"
 )
 
 func NewWithFileStorage(filePath string) (*Store, error) {

@@ -6,6 +6,7 @@ import (
 	"time"
 )
 
+// Timeout - middleware для установки таймаута на обработку запроса.
 func Timeout(d time.Duration) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

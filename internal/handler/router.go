@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"time"
 
-	"ya_url_shortener/internal/config"
-	ya_middleware "ya_url_shortener/internal/middleware"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
+	ya_middleware "github.com/sinitsynes/ya_url_shortener/internal/middleware"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"

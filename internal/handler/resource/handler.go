@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"uuid"
 
-	"ya_url_shortener/internal/config"
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
-	"ya_url_shortener/internal/service"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
+	"github.com/sinitsynes/ya_url_shortener/internal/service"
 )
 
 const (
@@ -23,6 +23,7 @@ const (
 	ContentLengthHeader  string = "Content-Length"
 )
 
+// Controller описывает бизнес-логику приложения.
 type Controller interface {
 	CreateResource(ctx context.Context, url string, userID *uuid.UUID) (model.Resource, error)
 	GetResource(ctx context.Context, shortenedURL string) (model.Resource, error)
@@ -35,21 +36,30 @@ type Controller interface {
 	DeleteResources(ctx context.Context, userID *uuid.UUID, shortURLs []string) error
 }
 
+// Auditor описывает аудит событий приложения: сохранение ссылок или переход по ним.
+type Auditor interface {
+	Log(event model.Event)
+}
+
 type Handler struct {
 	controller Controller
+	auditor    Auditor
 	logger     *slog.Logger
 }
 
-func NewResourceHandler(controller Controller, logger *slog.Logger) *Handler {
+// NewResourceHandler создает новый обработчик ресурсов.
+func NewResourceHandler(controller Controller, logger *slog.Logger, auditor Auditor) *Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	return &Handler{
 		controller: controller,
+		auditor:    auditor,
 		logger:     logger,
 	}
 }
 
+// CreateURL обрабатывает запрос на создание короткой ссылки.
 func (h *Handler) CreateURL(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	httpStatus := http.StatusCreated
@@ -80,32 +90,38 @@ func (h *Handler) CreateURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	h.auditor.Log(model.NewEvent("shorten", userID.String(), bodyString))
 	resp := resource.ShortURL
 	w.Header().Set(ContentTypeHeader, ContentTypePlainText)
 	w.WriteHeader(httpStatus)
 	w.Write([]byte(resp)) //nolint: errcheck,gosec
 }
 
+// GetURL обрабатывает запрос на получение оригинальной ссылки по ее сокращению.
 func (h *Handler) GetURL(w http.ResponseWriter, r *http.Request) {
 	identifier := r.PathValue("url")
-	status := http.StatusTemporaryRedirect
+	ctx := r.Context()
+	userID, _ := ctx.Value(config.UserIDKey).(uuid.UUID)
 
 	if identifier == "" {
 		http.Error(w, "Ошибка чтения идентификатора", http.StatusBadRequest)
 		return
 	}
-	resource, err := h.controller.GetResource(r.Context(), identifier)
+	resource, err := h.controller.GetResource(ctx, identifier)
 	if err != nil {
 		http.Error(w, "Ошибка получения ресурса", http.StatusNotFound)
 		return
 	}
 	if resource.IsDeleted {
-		status = http.StatusGone
+		w.WriteHeader(http.StatusGone)
+		return
 	}
+	h.auditor.Log(model.NewEvent("follow", userID.String(), resource.OriginalURL))
 	w.Header().Add("Location", resource.OriginalURL)
-	w.WriteHeader(status)
+	w.WriteHeader(http.StatusTemporaryRedirect)
 }
 
+// ShortenURL обрабатывает запрос на сокращение ссылки.
 func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 	httpStatus := http.StatusCreated
 	contentType := r.Header.Get(ContentTypeHeader)
@@ -145,6 +161,7 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	h.auditor.Log(model.NewEvent("shorten", userID.String(), input.URL))
 	result := model.ResourceResult{Result: resource.ShortURL}
 	resp, err := json.Marshal(result)
 	if err != nil {
@@ -158,6 +175,7 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 	w.Write(resp) //nolint: errcheck,gosec
 }
 
+// CreateBatch обрабатывает запрос на создание пакета сокращенных ссылок.
 func (h *Handler) CreateBatch(w http.ResponseWriter, r *http.Request) {
 	contentType := r.Header.Get(ContentTypeHeader)
 	if contentType != ContentTypeJSON {
@@ -207,6 +225,7 @@ func (h *Handler) CreateBatch(w http.ResponseWriter, r *http.Request) {
 	w.Write(res) //nolint: errcheck,gosec
 }
 
+// GetResourcesByUser обрабатывает запрос на получение ресурсов пользователя.
 func (h *Handler) GetResourcesByUser(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	responseStatus := http.StatusOK
@@ -229,6 +248,8 @@ func (h *Handler) GetResourcesByUser(w http.ResponseWriter, r *http.Request) {
 	w.Write(res) //nolint: errcheck,gosec
 }
 
+// DeleteResources обрабатывает запрос на удаление ресурсов пользователя.
+// Хендлер порождает горутину для асинхронного удаления ресурсов, возвращая статус 202 Accepted.
 func (h *Handler) DeleteResources(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := ctx.Value(config.UserIDKey).(uuid.UUID)

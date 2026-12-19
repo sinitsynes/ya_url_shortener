@@ -3,10 +3,19 @@ package middleware
 import (
 	"bytes"
 	"compress/gzip"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 )
+
+var gzipPool = sync.Pool{ //nolint:gochecknoglobals
+	New: func() any {
+		w, _ := gzip.NewWriterLevel(io.Discard, gzip.DefaultCompression)
+		return w
+	},
+}
 
 type gzipResponseWriter struct {
 	http.ResponseWriter
@@ -52,6 +61,8 @@ func shouldCompress(header http.Header) bool {
 	}
 }
 
+// GzipCompressor - middleware для сжатия ответа с использованием gzip.
+// gzipWriter переиспользуется через [sync.Pool] для экономии памяти.
 func GzipCompressor(h http.Handler) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
@@ -69,9 +80,11 @@ func GzipCompressor(h http.Handler) http.Handler {
 			body := gzw.buffer.Bytes()
 			if shouldCompress(w.Header()) {
 				var compressed bytes.Buffer
-				gz := gzip.NewWriter(&compressed)
+				gz := gzipPool.Get().(*gzip.Writer) //nolint: errcheck
+				gz.Reset(&compressed)
 				_, _ = gz.Write(body)
 				_ = gz.Close()
+				gzipPool.Put(gz)
 				w.Header().Set("Content-Encoding", "gzip")
 				body = compressed.Bytes()
 			}

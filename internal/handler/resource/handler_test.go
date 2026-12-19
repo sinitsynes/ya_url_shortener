@@ -11,9 +11,10 @@ import (
 	"testing"
 	"uuid"
 
-	"ya_url_shortener/internal/config"
-	"ya_url_shortener/internal/handler/resource"
-	"ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/handler/resource"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/service/audit"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -100,10 +101,11 @@ func testAppConfig() *config.Config {
 		ServerAddress:   "localhost:8000",
 		BaseURL:         "http://localhost:8080",
 		FileStoragePath: "storage.txt",
+		Audit:           &config.AuditConfig{URL: "", File: "audit.txt", Timeout: 0},
 	}
 }
 
-func setupController(t *testing.T) resource.Controller {
+func setupController(t testing.TB) resource.Controller {
 	t.Helper()
 	cfg := testAppConfig()
 
@@ -135,11 +137,12 @@ func setupController(t *testing.T) resource.Controller {
 	return ctrl
 }
 
-func setupHandler(t *testing.T, controller resource.Controller) resource.ResourceHandler {
+func setupHandler(t testing.TB, controller resource.Controller) resource.ResourceHandler {
 	t.Helper()
 
-	logger := slog.Default()
-	return resource.NewResourceHandler(controller, logger)
+	logger := slog.New(slog.DiscardHandler)
+	auditor := audit.NewAuditor()
+	return resource.NewResourceHandler(controller, logger, auditor)
 }
 
 func TestCreateURL(t *testing.T) {

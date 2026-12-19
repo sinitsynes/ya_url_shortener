@@ -1,11 +1,12 @@
+// FileStorage реализует хранение данных в файле. //nolint:revive,godoclint
 package filestorage
 
 import (
 	"encoding/json"
 	"os"
 
-	"ya_url_shortener/internal/model"
-	"ya_url_shortener/internal/repository"
+	"github.com/sinitsynes/ya_url_shortener/internal/model"
+	"github.com/sinitsynes/ya_url_shortener/internal/repository"
 )
 
 type FileStorage struct {
