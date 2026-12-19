@@ -1,13 +1,11 @@
 package audit
 
 import (
-	"context"
-
 	"github.com/sinitsynes/ya_url_shortener/internal/model"
 )
 
 type Observer interface {
-	Notify(ctx context.Context, event model.Event)
+	Notify(event model.Event)
 }
 
 type Auditor struct {
@@ -24,8 +22,8 @@ func (a *Auditor) Subscribe(o Observer) {
 }
 
 // Log отправляет событие аудита всем подписанным наблюдателям.
-func (a *Auditor) Log(ctx context.Context, event model.Event) {
+func (a *Auditor) Log(event model.Event) {
 	for _, o := range a.observers {
-		o.Notify(ctx, event)
+		o.Notify(event)
 	}
 }

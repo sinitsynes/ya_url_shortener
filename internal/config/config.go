@@ -27,7 +27,7 @@ func Load() (*Config, error) {
 		Database:        &db.PostgresConfig{},
 		SecretKey:       AuthSecretKey(secretKey),
 		Audit:           &AuditConfig{Timeout: AuditDefaultTimeout},
-		Profiler:        &ProfilerConfig{},
+		Profiler:        &ProfilerConfig{Host: "127.0.0.1"},
 	}
 
 	flag.StringVar(&cfg.ServerAddress, "a", cfg.ServerAddress, "application address")

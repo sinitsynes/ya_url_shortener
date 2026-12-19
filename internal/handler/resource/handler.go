@@ -38,7 +38,7 @@ type Controller interface {
 
 // Auditor описывает аудит событий приложения: сохранение ссылок или переход по ним.
 type Auditor interface {
-	Log(ctx context.Context, event model.Event)
+	Log(event model.Event)
 }
 
 type Handler struct {
@@ -90,7 +90,7 @@ func (h *Handler) CreateURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	h.auditor.Log(ctx, model.NewEvent("shorten", userID.String(), bodyString))
+	h.auditor.Log(model.NewEvent("shorten", userID.String(), bodyString))
 	resp := resource.ShortURL
 	w.Header().Set(ContentTypeHeader, ContentTypePlainText)
 	w.WriteHeader(httpStatus)
@@ -102,7 +102,6 @@ func (h *Handler) GetURL(w http.ResponseWriter, r *http.Request) {
 	identifier := r.PathValue("url")
 	ctx := r.Context()
 	userID, _ := ctx.Value(config.UserIDKey).(uuid.UUID)
-	status := http.StatusTemporaryRedirect
 
 	if identifier == "" {
 		http.Error(w, "Ошибка чтения идентификатора", http.StatusBadRequest)
@@ -114,11 +113,12 @@ func (h *Handler) GetURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if resource.IsDeleted {
-		status = http.StatusGone
+		w.WriteHeader(http.StatusGone)
+		return
 	}
-	h.auditor.Log(ctx, model.NewEvent("follow", userID.String(), identifier))
+	h.auditor.Log(model.NewEvent("follow", userID.String(), resource.OriginalURL))
 	w.Header().Add("Location", resource.OriginalURL)
-	w.WriteHeader(status)
+	w.WriteHeader(http.StatusTemporaryRedirect)
 }
 
 // ShortenURL обрабатывает запрос на сокращение ссылки.
@@ -161,7 +161,7 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	h.auditor.Log(ctx, model.NewEvent("shorten", userID.String(), input.URL))
+	h.auditor.Log(model.NewEvent("shorten", userID.String(), input.URL))
 	result := model.ResourceResult{Result: resource.ShortURL}
 	resp, err := json.Marshal(result)
 	if err != nil {

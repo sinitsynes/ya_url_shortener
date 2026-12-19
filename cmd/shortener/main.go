@@ -58,7 +58,8 @@ func run(logger *slog.Logger) error {
 	timeout := time.Duration(settings.Audit.Timeout) * time.Second
 
 	if settings.Audit.URL != "" {
-		auditor.Subscribe(audit.NewURLObserver(settings.Audit.URL, timeout, logger))
+		urlObserver := audit.NewURLObserver(ctx, settings.Audit.URL, timeout, logger)
+		auditor.Subscribe(urlObserver)
 	}
 	if settings.Audit.File != "" {
 		auditor.Subscribe(audit.NewFileObserver(settings.Audit.File, logger))
