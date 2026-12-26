@@ -1,4 +1,4 @@
-// FileStorage реализует хранение данных в файле. //nolint:revive,godoclint
+// Package filestorage реализует хранение данных в файле. //nolint:revive,godoclint
 package filestorage
 
 import (
