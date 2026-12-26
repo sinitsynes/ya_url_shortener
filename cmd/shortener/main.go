@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"net/http"
 	_ "net/http/pprof" //nolint: gosec
-	"os"
 	"time"
 
 	"github.com/sinitsynes/ya_url_shortener/internal/config"
@@ -51,7 +50,7 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	defer repository.Close()
+	defer func() { _ = repository.Close() }()
 
 	// аудит
 	auditor := audit.NewAuditor()
@@ -92,7 +91,6 @@ func main() {
 	logger := config.NewLogger()
 	slog.SetDefault(logger)
 	if err := run(logger); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		logger.Error("fatal error", "error", err)
-		os.Exit(1)
+		panic(err)
 	}
 }
