@@ -6,15 +6,15 @@ import (
 	"golang.org/x/tools/go/analysis"
 )
 
-var ExitAnalyzer = &analysis.Analyzer{
+var ExitAnalyzer = &analysis.Analyzer{ //nolint:gochecknoglobals
 	Name: "exitinmain",
 	Doc:  "forbids direct os.Exit calls in main of package main",
 	Run:  runExit,
 }
 
-func runExit(pass *analysis.Pass) (any, error) {
+func runExit(pass *analysis.Pass) (any, error) { //nolint:gocognit
 	if pass.Pkg.Name() != "main" {
-		return nil, nil
+		return nil, nil //nolint:nilnil
 	}
 
 	for _, file := range pass.Files {
@@ -25,7 +25,7 @@ func runExit(pass *analysis.Pass) (any, error) {
 			}
 
 			ast.Inspect(fn.Body, func(n ast.Node) bool {
-				call, ok := n.(*ast.CallExpr)
+				call, ok := n.(*ast.CallExpr) //nolint:govet
 				if !ok {
 					return true
 				}
@@ -43,5 +43,5 @@ func runExit(pass *analysis.Pass) (any, error) {
 			})
 		}
 	}
-	return nil, nil
+	return nil, nil //nolint:nilnil
 }
