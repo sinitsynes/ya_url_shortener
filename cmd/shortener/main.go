@@ -8,16 +8,16 @@ import (
 	_ "net/http/pprof" //nolint: gosec
 	"time"
 
-	"github.com/sinitsynes/ya_url_shortener/internal/config"
-	"github.com/sinitsynes/ya_url_shortener/internal/handler"
-	"github.com/sinitsynes/ya_url_shortener/internal/handler/healthcheck"
-	"github.com/sinitsynes/ya_url_shortener/internal/handler/resource"
-	"github.com/sinitsynes/ya_url_shortener/internal/infra/db"
-	"github.com/sinitsynes/ya_url_shortener/internal/infra/httpserver"
-	in_memory "github.com/sinitsynes/ya_url_shortener/internal/repository/in_memory"
-	"github.com/sinitsynes/ya_url_shortener/internal/repository/postgres"
-	"github.com/sinitsynes/ya_url_shortener/internal/service"
-	"github.com/sinitsynes/ya_url_shortener/internal/service/audit"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/config"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/handler"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/handler/healthcheck"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/handler/resource"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/infra/db"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/infra/httpserver"
+	in_memory "github.com/sinitsynes/ya_url_shortener/internal/shortener/repository/in_memory"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/repository/postgres"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/service"
+	"github.com/sinitsynes/ya_url_shortener/internal/shortener/service/audit"
 
 	"github.com/go-chi/chi/v5"
 )
